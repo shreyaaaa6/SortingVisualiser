@@ -6,7 +6,6 @@
 const algorithm = document.getElementById("algorithm");
 const arraySize = document.getElementById("arraySize");
 const sizeValue = document.getElementById("sizeValue");
-const speed = document.getElementById("speed");
 
 const barContainer = document.getElementById("barContainer");
 
@@ -25,7 +24,6 @@ const algorithmTitle = document.getElementById("algorithmTitle");
 
 const comparisonsText = document.getElementById("comparisons");
 const swapsText = document.getElementById("swaps");
-const writesText = document.getElementById("writes");
 const currentStepText = document.getElementById("currentStep");
 
 const description = document.getElementById("description");
@@ -37,6 +35,8 @@ const space = document.getElementById("space");
 // --------------------------------------------------
 // VARIABLES
 // --------------------------------------------------
+
+const ANIMATION_SPEED_MS = 300;
 
 let originalArray = [];
 let steps = [];
@@ -209,7 +209,6 @@ function resetSorting() {
 
     comparisonsText.textContent = 0;
     swapsText.textContent = 0;
-    writesText.textContent = 0;
     currentStepText.textContent = 0;
 
     statusText.textContent = "Ready";
@@ -321,18 +320,15 @@ function renderStep() {
     // Calculate statistics up to current step
     let comparisons = 0;
     let swaps = 0;
-    let writes = 0;
 
     for (let i = 0; i <= currentStep; i++) {
 
         if (steps[i].type === "compare") comparisons++;
         if (steps[i].type === "swap") swaps++;
-        if (steps[i].type === "write") writes++;
     }
 
     comparisonsText.textContent = comparisons;
     swapsText.textContent = swaps;
-    writesText.textContent = writes;
 
     currentStepText.textContent =
         currentStep + 1 + " / " + steps.length;
@@ -392,11 +388,9 @@ function playAnimation() {
 
     statusText.textContent = "Sorting...";
 
-    const delay = Number(speed.value);
-
     animationTimer = setInterval(function () {
         advanceStep();
-    }, delay);
+    }, ANIMATION_SPEED_MS);
 }
 
 // --------------------------------------------------

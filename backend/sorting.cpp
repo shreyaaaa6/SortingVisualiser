@@ -19,7 +19,6 @@ struct SortResult {
     vector<Step> steps;
     int comparisons = 0;
     int swaps = 0;
-    int writes = 0;
 };
 
 // Save the current state of the array.
@@ -103,7 +102,6 @@ void insertionSort(vector<int>& arr, SortResult& result) {
 
             if (arr[j] > key) {
                 arr[j + 1] = arr[j];
-                result.writes++;
 
                 saveStep(result, "write", j + 1, j, arr);
                 j--;
@@ -113,7 +111,6 @@ void insertionSort(vector<int>& arr, SortResult& result) {
         }
 
         arr[j + 1] = key;
-        result.writes++;
 
         saveStep(result, "write", j + 1, i, arr);
     }
@@ -157,7 +154,6 @@ void merge(vector<int>& arr, int left, int mid, int right,
 
     for (int k = 0; k < (int)temp.size(); k++) {
         arr[left + k] = temp[k];
-        result.writes++;
 
         saveStep(result, "write", left + k, -1, arr);
     }
@@ -292,8 +288,7 @@ string resultToJSON(const SortResult& result) {
     json << "],";
 
     json << "\"comparisons\":" << result.comparisons << ",";
-    json << "\"swaps\":" << result.swaps << ",";
-    json << "\"writes\":" << result.writes;
+    json << "\"swaps\":" << result.swaps;
 
     json << "}";
 
