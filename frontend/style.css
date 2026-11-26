@@ -68,6 +68,15 @@ main {
     min-width: 140px;
 }
 
+.array-group {
+    flex: 2;
+    min-width: 260px;
+}
+
+.array-group .custom-input {
+    margin-top: 0;
+}
+
 label {
     color: #594568;
     font-size: 14px;
