@@ -4,8 +4,12 @@
 // --------------------------------------------------
 
 const algorithm = document.getElementById("algorithm");
+const arraySize = document.getElementById("arraySize");
+const sizeValue = document.getElementById("sizeValue");
+
 const barContainer = document.getElementById("barContainer");
 
+const generateBtn = document.getElementById("generateBtn");
 const customBtn = document.getElementById("customBtn");
 const startBtn = document.getElementById("startBtn");
 const pauseBtn = document.getElementById("pauseBtn");
@@ -109,12 +113,36 @@ function updateAlgorithmInfo() {
     space.textContent = info.space;
 }
 
-algorithm.addEventListener("change", function () {
-    updateAlgorithmInfo();
-    resetSorting();
-});
+algorithm.addEventListener("change", updateAlgorithmInfo);
 
 updateAlgorithmInfo();
+
+// --------------------------------------------------
+// GENERATE RANDOM ARRAY
+// --------------------------------------------------
+
+function generateArray() {
+    stopAnimation();
+
+    const size = Number(arraySize.value);
+
+    originalArray = [];
+
+    for (let i = 0; i < size; i++) {
+        originalArray.push(
+            Math.floor(Math.random() * 90) + 10
+        );
+    }
+
+    resetSorting();
+}
+
+generateBtn.addEventListener("click", generateArray);
+
+// Update array size label
+arraySize.addEventListener("input", function () {
+    sizeValue.textContent = arraySize.value;
+});
 
 // --------------------------------------------------
 // DISPLAY ARRAY AS BARS
@@ -168,6 +196,7 @@ function displayArray(arr, type = "start", index1 = -1, index2 = -1) {
 // --------------------------------------------------
 
 function resetSorting() {
+    algorithm.addEventListener("change", resetSorting);
     stopAnimation();
 
     steps = [];
@@ -188,45 +217,39 @@ function resetSorting() {
 resetBtn.addEventListener("click", resetSorting);
 
 // --------------------------------------------------
-// LOAD USER ARRAY
+// CUSTOM ARRAY
 // --------------------------------------------------
 
-function loadUserArray() {
-    stopAnimation();
+customBtn.addEventListener("click", function () {
 
     const input = customArray.value.trim();
 
     if (!input) {
-        alert("Please enter some numbers separated by commas.");
-        return false;
+        alert("Please enter some numbers.");
+        return;
     }
 
     const parts = input.split(",");
+
     const numbers = parts.map(value => value.trim());
 
     const valid = numbers.every(value =>
-        value !== "" &&
         /^-?\d+$/.test(value) &&
         Number.isSafeInteger(Number(value)) &&
         Math.abs(Number(value)) <= 100000
     );
 
-    if (!valid || numbers.length === 0 || numbers.length > 100) {
+    if (!valid || numbers.length > 100) {
         alert("Enter 1 to 100 valid integers between -100000 and 100000, separated by commas.");
-        return false;
+        return;
     }
 
     originalArray = numbers.map(Number);
+
+    arraySize.value = originalArray.length;
+    sizeValue.textContent = originalArray.length;
+
     resetSorting();
-    return true;
-}
-
-customBtn.addEventListener("click", loadUserArray);
-
-customArray.addEventListener("keydown", function (e) {
-    if (e.key === "Enter") {
-        loadUserArray();
-    }
 });
 
 // --------------------------------------------------
@@ -391,8 +414,8 @@ startBtn.addEventListener("click", async function () {
     if (isSorting || steps.length > 0) return;
 
     if (originalArray.length === 0) {
-        const ok = loadUserArray();
-        if (!ok) return;
+        alert("Generate an array first.");
+        return;
     }
 
     const success = await getSortingSteps();
@@ -455,4 +478,4 @@ nextBtn.addEventListener("click", function () {
 // INITIALIZE APPLICATION
 // --------------------------------------------------
 
-loadUserArray();
+generateArray();

@@ -6,55 +6,69 @@
 #include <algorithm>
 using namespace std;
 
-// Structure to store each sorting step
+// Each step stores the array state and the operation performed.
 struct Step {
     string type;
-    int i, j;
+    int i;
+    int j;
     vector<int> array;
 };
 
-// Structure to store complete result
+// Stores all sorting steps and statistics.
 struct SortResult {
     vector<Step> steps;
     int comparisons = 0;
     int swaps = 0;
 };
 
-// Function to save a sorting step
+// Save the current state of the array.
 void saveStep(SortResult& result, string type,
-              int i, int j, vector<int> arr) {
+              int i, int j, const vector<int>& arr) {
     result.steps.push_back({type, i, j, arr});
 }
 
-// 1. Bubble Sort
-void bubbleSort(vector<int>& arr, SortResult& r) {
+// --------------------------------------------------
+// 1. BUBBLE SORT
+// --------------------------------------------------
+
+void bubbleSort(vector<int>& arr, SortResult& result) {
     int n = arr.size();
 
     for (int i = 0; i < n - 1; i++) {
-        for (int j = 0; j < n - i - 1; j++) {
+        bool swapped = false;
 
-            r.comparisons++;
-            saveStep(r, "compare", j, j + 1, arr);
+        for (int j = 0; j < n - i - 1; j++) {
+            result.comparisons++;
+
+            saveStep(result, "compare", j, j + 1, arr);
 
             if (arr[j] > arr[j + 1]) {
                 swap(arr[j], arr[j + 1]);
-                r.swaps++;
+                result.swaps++;
+                swapped = true;
 
-                saveStep(r, "swap", j, j + 1, arr);
+                saveStep(result, "swap", j, j + 1, arr);
             }
         }
+
+        if (!swapped) break;
     }
 }
 
-// 2. Selection Sort
-void selectionSort(vector<int>& arr, SortResult& r) {
+// --------------------------------------------------
+// 2. SELECTION SORT
+// --------------------------------------------------
+
+void selectionSort(vector<int>& arr, SortResult& result) {
     int n = arr.size();
 
     for (int i = 0; i < n - 1; i++) {
         int minIndex = i;
 
         for (int j = i + 1; j < n; j++) {
-            r.comparisons++;
+            result.comparisons++;
+
+            saveStep(result, "compare", minIndex, j, arr);
 
             if (arr[j] < arr[minIndex]) {
                 minIndex = j;
@@ -63,48 +77,66 @@ void selectionSort(vector<int>& arr, SortResult& r) {
 
         if (minIndex != i) {
             swap(arr[i], arr[minIndex]);
-            r.swaps++;
+            result.swaps++;
 
-            saveStep(r, "swap", i, minIndex, arr);
+            saveStep(result, "swap", i, minIndex, arr);
         }
     }
 }
 
-// 3. Insertion Sort
-void insertionSort(vector<int>& arr, SortResult& r) {
+// --------------------------------------------------
+// 3. INSERTION SORT
+// --------------------------------------------------
+
+void insertionSort(vector<int>& arr, SortResult& result) {
     int n = arr.size();
 
     for (int i = 1; i < n; i++) {
         int key = arr[i];
         int j = i - 1;
 
-        while (j >= 0 && arr[j] > key) {
-            r.comparisons++;
+        while (j >= 0) {
+            result.comparisons++;
 
-            arr[j + 1] = arr[j];
-            j--;
+            saveStep(result, "compare", j, i, arr);
+
+            if (arr[j] > key) {
+                arr[j + 1] = arr[j];
+
+                saveStep(result, "write", j + 1, j, arr);
+                j--;
+            } else {
+                break;
+            }
         }
 
         arr[j + 1] = key;
+
+        saveStep(result, "write", j + 1, i, arr);
     }
 }
 
-// 4. Merge Sort
-void merge(vector<int>& arr, int left, int mid,
-           int right, SortResult& r) {
+// --------------------------------------------------
+// 4. MERGE SORT
+// --------------------------------------------------
+
+void merge(vector<int>& arr, int left, int mid, int right,
+           SortResult& result) {
 
     vector<int> temp;
+
     int i = left;
     int j = mid + 1;
 
     while (i <= mid && j <= right) {
-        r.comparisons++;
+        result.comparisons++;
 
-        if (arr[i] < arr[j]) {
+        saveStep(result, "compare", i, j, arr);
+
+        if (arr[i] <= arr[j]) {
             temp.push_back(arr[i]);
             i++;
-        }
-        else {
+        } else {
             temp.push_back(arr[j]);
             j++;
         }
@@ -120,116 +152,145 @@ void merge(vector<int>& arr, int left, int mid,
         j++;
     }
 
-    for (int k = 0; k < temp.size(); k++) {
+    for (int k = 0; k < (int)temp.size(); k++) {
         arr[left + k] = temp[k];
+
+        saveStep(result, "write", left + k, -1, arr);
     }
 }
 
 void mergeSort(vector<int>& arr, int left, int right,
-               SortResult& r) {
+               SortResult& result) {
 
-    if (left >= right)
-        return;
+    if (left >= right) return;
 
-    int mid = (left + right) / 2;
+    int mid = left + (right - left) / 2;
 
-    mergeSort(arr, left, mid, r);
-    mergeSort(arr, mid + 1, right, r);
+    mergeSort(arr, left, mid, result);
+    mergeSort(arr, mid + 1, right, result);
 
-    merge(arr, left, mid, right, r);
+    merge(arr, left, mid, right, result);
 }
 
-// 5. Quick Sort
-int partition(vector<int>& arr, int low, int high,
-              SortResult& r) {
+// --------------------------------------------------
+// 5. QUICK SORT
+// --------------------------------------------------
+
+int partitionArray(vector<int>& arr, int low, int high,
+                   SortResult& result) {
 
     int pivot = arr[high];
     int i = low - 1;
 
     for (int j = low; j < high; j++) {
-        r.comparisons++;
+        result.comparisons++;
+
+        saveStep(result, "compare", j, high, arr);
 
         if (arr[j] < pivot) {
             i++;
-            swap(arr[i], arr[j]);
-            r.swaps++;
+
+            if (i != j) {
+                swap(arr[i], arr[j]);
+                result.swaps++;
+
+                saveStep(result, "swap", i, j, arr);
+            }
         }
     }
 
-    swap(arr[i + 1], arr[high]);
-    r.swaps++;
+    if (i + 1 != high) {
+        swap(arr[i + 1], arr[high]);
+        result.swaps++;
+
+        saveStep(result, "swap", i + 1, high, arr);
+    }
 
     return i + 1;
 }
 
 void quickSort(vector<int>& arr, int low, int high,
-               SortResult& r) {
+               SortResult& result) {
 
     if (low < high) {
-        int p = partition(arr, low, high, r);
+        int pivotIndex = partitionArray(arr, low, high, result);
 
-        quickSort(arr, low, p - 1, r);
-        quickSort(arr, p + 1, high, r);
+        quickSort(arr, low, pivotIndex - 1, result);
+        quickSort(arr, pivotIndex + 1, high, result);
     }
 }
 
-// Main function to select sorting algorithm
+// --------------------------------------------------
+// MAIN SORTING FUNCTION
+// --------------------------------------------------
+
 SortResult generateSortingSteps(vector<int> arr, string algorithm) {
 
-    SortResult r;
+    SortResult result;
 
-    saveStep(r, "start", -1, -1, arr);
+    // Save the original array.
+    saveStep(result, "start", -1, -1, arr);
 
-    if (algorithm == "bubble")
-        bubbleSort(arr, r);
+    if (algorithm == "bubble") {
+        bubbleSort(arr, result);
+    }
+    else if (algorithm == "selection") {
+        selectionSort(arr, result);
+    }
+    else if (algorithm == "insertion") {
+        insertionSort(arr, result);
+    }
+    else if (algorithm == "merge") {
+        if (!arr.empty()) {
+            mergeSort(arr, 0, (int)arr.size() - 1, result);
+        }
+    }
+    else if (algorithm == "quick") {
+        if (!arr.empty()) {
+            quickSort(arr, 0, (int)arr.size() - 1, result);
+        }
+    }
 
-    else if (algorithm == "selection")
-        selectionSort(arr, r);
+    // Save the final sorted array.
+    saveStep(result, "done", -1, -1, arr);
 
-    else if (algorithm == "insertion")
-        insertionSort(arr, r);
-
-    else if (algorithm == "merge")
-        mergeSort(arr, 0, arr.size() - 1, r);
-
-    else if (algorithm == "quick")
-        quickSort(arr, 0, arr.size() - 1, r);
-
-    saveStep(r, "done", -1, -1, arr);
-
-    return r;
+    return result;
 }
 
-// Convert result into JSON
-string resultToJSON(SortResult r) {
+// --------------------------------------------------
+// CONVERT SORTING RESULT INTO JSON
+// --------------------------------------------------
 
-    stringstream json;
+string resultToJSON(const SortResult& result) {
+    ostringstream json;
 
     json << "{\"steps\":[";
 
-    for (int i = 0; i < r.steps.size(); i++) {
+    for (int i = 0; i < (int)result.steps.size(); i++) {
+        const Step& step = result.steps[i];
 
-        if (i > 0)
-            json << ",";
+        if (i > 0) json << ",";
 
-        json << "{\"type\":\"" << r.steps[i].type << "\",";
-        json << "\"i\":" << r.steps[i].i << ",";
-        json << "\"j\":" << r.steps[i].j << ",";
+        json << "{";
+        json << "\"type\":\"" << step.type << "\",";
+        json << "\"i\":" << step.i << ",";
+        json << "\"j\":" << step.j << ",";
         json << "\"array\":[";
 
-        for (int j = 0; j < r.steps[i].array.size(); j++) {
-            if (j > 0)
-                json << ",";
-
-            json << r.steps[i].array[j];
+        for (int j = 0; j < (int)step.array.size(); j++) {
+            if (j > 0) json << ",";
+            json << step.array[j];
         }
 
         json << "]}";
     }
 
     json << "],";
-    json << "\"comparisons\":" << r.comparisons << ",";
-    json << "\"swaps\":" << r.swaps << "}";
+
+    json << "\"comparisons\":" << result.comparisons << ",";
+    json << "\"swaps\":" << result.swaps;
+
+    json << "}";
 
     return json.str();
 }
