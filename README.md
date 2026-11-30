@@ -56,6 +56,7 @@ flowchart TD
     State -->|4. Timed Playback Loop (400ms)| Canvas
 ```
 
+
 1. **Client** sends the chosen algorithm and array to the C++ server via `POST /sort`.
 2. **Server** validates input, runs the algorithm, and captures a `Step` struct (operation type, indices $i$ and $j$, and an array copy) at every comparison or swap.
 3. **Server** streams the snapshot list back as JSON.
