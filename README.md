@@ -166,7 +166,6 @@ SortingVisualizer/
 │   ├── style.css         # UI aesthetics, color variables, flexbox bars, and transitions
 │   └── script.js         # API integration, playback state machine, and DOM renderer
 ├── server.exe            # Pre-compiled standalone Windows executable
-├── summary.md            # Detailed academic project documentation
 └── README.md             # Project overview and quick start guide
 ```
 
